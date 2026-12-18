@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RFC8707.dev — OAuth resource indicators</title>
+    <meta
+      name="description"
+      content="Explore OAuth resource indicators, check your client and generate a local profile."
+    />
+    <meta name="theme-color" content="#f9fafc" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Primary">
+        <a class="brand" href="/"
+          ><img src="/mark.svg" width="36" height="36" alt="" />RFC8707<span>.dev</span></a
+        >
+        <div class="links">
+          <a href="/flow">Flow</a><a href="/diagnose">Test your client</a><a href="/setup">Setup</a
+          ><a href="/docs">Guide</a><a href="/security">Security</a>
+        </div>
+        <a class="source" href="/source.zip" download
+          ><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+          Source ZIP</a
+        >
+      </nav>
+    </header>
+    <main id="main" class="wrap" tabindex="-1">
+      <noscript
+        ><p>
+          This page uses local JavaScript for the tools. You can still read the documentation and
+          download the source.
+        </p></noscript
+      >
+      <section id="home">
+        <div class="hero">
+          <div class="lead">
+            <p class="eyebrow"><i></i> OAuth 2.0 &nbsp; / &nbsp; RFC 8707</p>
+            <h1>Missing a<br /><span>resource?</span></h1>
+            <p class="intro">
+              Check what your OAuth client sends. If it leaves out <code>resource</code>, the gateway
+              can add it before sign-in.
+            </p>
+            <div class="actions">
+              <a class="primary" href="/diagnose">Test your client <b>→</b></a
+              ><a href="/check">Check compatibility</a>
+            </div>
+            <p class="note">Your provider handles sign-in and tokens.</p>
+          </div>
+          <article class="console" aria-label="Interactive request simulator">
+            <div class="consolehead">
+              <span class="lights"><i></i><i></i><i></i></span> Example <small>LOCAL ONLY</small>
+            </div>
+            <div class="consolebody">
+              <div class="tabs" role="group" aria-label="Incoming resource parameter">
+                <button data-mode="missing" aria-pressed="true">Missing</button
+                ><button data-mode="present" aria-pressed="false">Matching</button
+                ><button data-mode="wrong" aria-pressed="false">Different</button>
+              </div>
+              <p class="label">From the client</p>
+              <pre id="incoming">No resource parameter</pre>
+              <div class="divider"></div>
+              <p class="label">To the provider</p>
+              <div aria-live="polite" aria-atomic="true">
+                <pre id="result">resource=https://calendar.example.org/mcp</pre>
+                <p id="outcome">✓ Resource added</p>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="boundary">
+          <div>
+            <h2>Where does the gateway sit?</h2>
+            <p>
+              The gateway redirects your browser to the OAuth server. Your client exchanges tokens
+              directly with that server and sends API calls straight to the MCP server.
+            </p>
+          </div>
+          <a href="/flow">See the full flow →</a>
+        </div>
+      </section>
+      <section class="page" id="flow" hidden>
+        <p class="eyebrow">OAuth 2.0 &nbsp; / &nbsp; Authorization code flow</p>
+        <h1>One gateway. <span>Five roles.</span></h1>
+        <p class="intro">
+          Only steps 04 and 05 touch the gateway. Your browser takes you to the provider for sign-in,
+          including SSO. The client talks directly to the MCP server.
+        </p>
+        <figure class="sequence">
+          <a href="/flow.svg" aria-label="Open the full-size sequence diagram">
+            <img
+              src="/flow.svg"
+              width="1180"
+              height="1016"
+              alt="OAuth sequence showing the gateway on the browser redirect only. Each phase is described below."
+            />
+          </a>
+          <figcaption>
+            Standard flow for a reviewed profile. <a href="/flow.svg" download>Download the SVG</a>
+          </figcaption>
+        </figure>
+        <ol class="phases">
+          <li>
+            <span>01–03</span>
+            <h2>Start sign-in</h2>
+            <p>
+              The client uses an existing registration or registers its callback directly with the
+              provider. It creates fresh state and a PKCE verifier, then sends the S256 challenge
+              through the browser.
+            </p>
+          </li>
+          <li>
+            <span>04–05</span>
+            <h2>Check the resource</h2>
+            <p>
+              The gateway validates the request against the configured profile. It adds a missing
+              resource, preserves an exact match and rejects a conflict. The browser follows the 302 to
+              the approved authorization endpoint.
+            </p>
+          </li>
+          <li>
+            <span>06–08</span>
+            <h2>Return to the client</h2>
+            <p>
+              The provider handles sign-in and consent, then redirects the browser to the registered
+              callback. The client checks state and issuer. The authorization code goes to the client.
+            </p>
+          </li>
+          <li>
+            <span>09–13</span>
+            <h2>Use the API</h2>
+            <p>
+              The client exchanges the code and verifier directly with the OAuth server. MCP requires
+              the client to include <code>resource</code> here too. The MCP server validates the access
+              token. Refresh stays with the OAuth server.
+            </p>
+          </li>
+        </ol>
+        <div class="actions">
+          <a href="/docs" class="primary">Read the setup guide →</a
+          ><a href="/security">Review the security model</a>
+        </div>
+      </section>
+      <section class="page" id="check" hidden>
+        <p class="eyebrow">01 &nbsp; / &nbsp; Compatibility</p>
+        <h1>Will it work?</h1>
+        <p class="intro">
+          Answer for one client and one provider. This local assessment uses your answers. It never
+          signs you in or contacts an OAuth server.
+        </p>
+        <form id="checker">
+          <div class="meter">
+            <label for="progress" id="answered">0 of 5 checked</label
+            ><progress id="progress" max="5" value="0"></progress>
+          </div>
+          <div id="questions"></div>
+          <aside aria-live="polite" aria-atomic="true" id="verdict">
+            <h2 id="decision"></h2>
+            <p id="reason"></p>
+          </aside>
+          <div class="actions">
+            <a href="/docs" class="primary" id="next">Review the requirements →</a
+            ><button type="reset">Reset</button>
+          </div>
+        </form>
+        <p class="fine">
+          A successful redirect does not establish that the issued token reaches the correct API.
+          <a href="/diagnose">Test your client.</a>
+        </p>
+      </section>
+      <section class="page" id="setup" hidden>
+        <p class="eyebrow">02 &nbsp; / &nbsp; Profile generator</p>
+        <h1>Build a profile.</h1>
+        <p class="intro">
+          Use the fictional calendar example or your own public values. Everything stays in this tab.
+          Never enter a secret, token, or full sign-in URL.
+        </p>
+        <form id="generator" autocomplete="off">
+          <details id="importer">
+            <summary>Import public OAuth metadata <small>Optional</small></summary>
+            <p>
+              Choose two trusted JSON files, up to 128 KiB each. We check that the issuers match and the
+              provider advertises code flow and S256. Verify the domains separately.
+            </p>
+            <label
+              >Protected resource metadata<input
+                type="file"
+                id="resource-file"
+                accept=".json,application/json"
+            /></label>
+            <label
+              >Authorization server metadata<input
+                type="file"
+                id="issuer-file"
+                accept=".json,application/json"
+            /></label>
+            <button id="import" type="button">Check and fill endpoints</button>
+            <p role="status" id="import-result"></p>
+          </details>
+          <div class="grid" id="fields"></div>
+          <label class="host"
+            >Your gateway hostname<input
+              id="gateway"
+              value="gateway.example.org"
+              spellcheck="false"
+              autocapitalize="off"
+              required
+              maxlength="253"
+            /><small
+              >Hostname only. Your own operator must approve this profile before use.</small
+            ></label
+          >
+          <div class="actions">
+            <button type="submit" class="primary">Generate profile →</button
+            ><button type="reset">Restore example</button>
+          </div>
+          <p role="alert" id="problem"></p>
+          <article id="output" hidden tabindex="-1">
+            <h2>Local draft · not registered</h2>
+            <p>
+              Only change the authorization URL. Keep the provider’s issuer, token URL and registered
+              callback.
+            </p>
+            <div id="endpoints"></div>
+            <details>
+              <summary>View profile JSON</summary>
+              <pre id="profile"></pre>
+            </details>
+            <div class="actions">
+              <button type="button" class="primary" id="download">Download JSON ↓</button
+              ><button type="button" id="copy-json">Copy JSON</button>
+            </div>
+            <p role="status" id="copy-status"></p>
+          </article>
+        </form>
+        <p class="fine">
+          The generator does not submit your configuration or register clients.
+          <a href="/docs">Review the deployment steps.</a>
+        </p>
+      </section>
+      <section class="page" id="docs" hidden>
+        <p class="eyebrow">03 &nbsp; / &nbsp; Operator guide</p>
+        <h1>Connect a client.</h1>
+        <p class="intro">
+          Use this adapter only if the authorization request lacks a required resource and the client
+          can set a separate authorization URL. <a href="/flow">See the request flow.</a>
+        </p>
+        <p>
+          The hosted checker is available for testing. To connect a real client, deploy your own gateway
+          or use a profile approved by your operator. Generating a profile here does not activate a
+          hosted route.
+        </p>
+        <h2>1. Establish the missing step</h2>
+        <p>
+          A resource indicator tells the authorization server which API the token is for. In the
+          example, that value is <code>https://calendar.example.org/mcp</code>. Preserve the exact path
+          and trailing slash specified by the provider.
+        </p>
+        <p>
+          The MCP authorization specification requires the client to provide the resource in both
+          authorization and token requests. This adapter cannot make a client compliant by changing only
+          the first request. <a href="/check">Check compatibility first.</a>
+        </p>
+        <h2>2. Review one profile</h2>
+        <p>
+          Use a pinned client or let your client register directly with the provider. Confirm
+          authorization code flow, S256 PKCE and the provider’s real issuer. The
+          <a href="/setup">profile generator</a> checks syntax and can read two local OAuth metadata
+          files. It cannot verify domain ownership.
+        </p>
+        <div class="table">
+          <table>
+            <caption>
+              Client configuration · fictional example
+            </caption>
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Resource</td>
+                <td><code>https://calendar.example.org/mcp</code></td>
+              </tr>
+              <tr>
+                <td>Authorization URL</td>
+                <td><code>https://gateway.example.org/a/calendar/authorize</code></td>
+              </tr>
+              <tr>
+                <td>Token and refresh URL</td>
+                <td><code>https://identity.example.org/token</code></td>
+              </tr>
+              <tr>
+                <td>Issuer</td>
+                <td><code>https://identity.example.org</code></td>
+              </tr>
+              <tr>
+                <td>Callback</td>
+                <td><code>https://client.example.org/oauth/callback</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2>3. Test offline</h2>
+        <p>
+          Download the <a href="/source.zip" download>source ZIP</a>, extract it and open
+          <strong>Test.html</strong>. It checks the bundled gateway with ten fictional requests,
+          entirely in your browser. No installation or sign-in is needed.
+        </p>
+        <p>
+          For a terminal check use <code>node verify.mjs</code> from the same directory. See the
+          <a href="/guide.txt">operator guide</a> for the full test suite and deployment settings.
+        </p>
+        <h2>4. Test with limited access</h2>
+        <ol>
+          <li>
+            Start a new sign-in using an approved client. Verify the issuer, state, PKCE and exact
+            callback.
+          </li>
+          <li>
+            Confirm that the provider issues the intended token and the API accepts it. Never paste the
+            token here.
+          </li>
+          <li>
+            Read one permitted item, check denial for an unrelated resource and verify refresh after
+            expiry.
+          </li>
+        </ol>
+        <h2>Using several connectors</h2>
+        <p>
+          Keep the provider’s registration and token URLs. Use one reviewed profile for each
+          destination. Multiple clients can share it if the provider verifies each exact callback.
+          <a href="/guide.txt">See the configuration example.</a>
+        </p>
+        <h2>Common questions</h2>
+        <details>
+          <summary>Why did I get invalid_request?</summary>
+          <p>
+            Check the registered client ID and exact callback first. Recreating a connector may change
+            both. Also check for a duplicate or conflicting resource, missing state or a non-S256
+            challenge. Do not share a live login URL.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use automatic discovery?</summary>
+          <p>
+            Discovery may bypass the gateway. The client must let you choose a separate authorization
+            URL and keep the original issuer and token endpoint. The OAuth provider handles dynamic
+            registration directly.
+          </p>
+        </details>
+        <details>
+          <summary>Why did login succeed but the API refused access?</summary>
+          <p>
+            Check the token audience at the resource server and verify the user’s permissions. A 302
+            redirect alone does not prove a successful token exchange.
+          </p>
+        </details>
+        <details>
+          <summary>Can the gateway fix an incompatible token endpoint?</summary>
+          <p>
+            No. It never handles token or refresh requests. If the provider requires a parameter that
+            the client omits there, use a client with native support.
+          </p>
+        </details>
+      </section>
+      <section class="page" id="diagnose" hidden>
+        <p class="eyebrow">OAuth · Optional test</p>
+        <h1>Does your client send <span>resource?</span></h1>
+        <p class="intro">
+          Try this with a temporary connector. The check stops before sign-in. Your working connection
+          can stay as it is.
+        </p>
+        <div class="test-address">
+          <strong>Test authorization URL</strong>
+          <div class="address-row">
+            <code id="test-url">https://auth.rfc8707.dev/check</code
+            ><button id="copy-test" type="button">Copy URL</button>
+          </div>
+          <small role="status" id="test-feedback"></small>
+        </div>
+        <ol class="instructions">
+          <li>
+            In the test connector, replace only the authorization URL. Keep the provider’s registration
+            and token settings.
+          </li>
+          <li>
+            Choose Sign in. The test page reports whether the request contains a resource. It never
+            redirects or issues a token. The test connector will stay disconnected.
+          </li>
+          <li>Close the test and remove the temporary connection.</li>
+        </ol>
+        <p class="fine">
+          This sends the authorization request to our gateway. The URL can contain a client ID,
+          callback, state, scope and PKCE challenge. No values are displayed or saved by the
+          application. Hosting infrastructure can process URLs. Use an approved test environment.
+          <a href="/privacy">Privacy</a>
+        </p>
+        <h2>What would prove the cause?</h2>
+        <p>
+          A missing field confirms an omission. To isolate its effect, compare the same registered
+          client, account, scopes and operation with and without the resource. Use fresh state and PKCE
+          for each attempt. A redirect alone is inconclusive. The
+          <a
+            href="https://github.com/dennismilton/rfc8707.dev/blob/main/docs/operator.md#same-connector-ab-test"
+            >operator guide</a
+          >
+          explains how to switch a dedicated test registration between A and B.
+        </p>
+        <div class="comparison">
+          <label
+            >Without resource<select id="without">
+              <option value="">Select an outcome</option>
+              <option value="redirect">Reached sign-in</option>
+              <option value="denied">Operation failed</option>
+              <option value="ok">Operation succeeded</option>
+            </select></label
+          >
+          <label
+            >With resource<select id="with">
+              <option value="">Select an outcome</option>
+              <option value="redirect">Reached sign-in</option>
+              <option value="denied">Operation failed</option>
+              <option value="ok">Operation succeeded</option>
+            </select></label
+          >
+          <p role="status" id="comparison-result">
+            Use your own results from two separate tests. This comparison runs locally.
+          </p>
+        </div>
+        <details>
+          <summary>Test the gateway code without sharing anything</summary>
+          <p>
+            Download the <a href="/source.zip" download>source ZIP</a> and open
+            <strong>Test.html</strong> after extracting it. All ten checks use local examples. They do
+            not measure your provider.
+          </p>
+        </details>
+      </section>
+      <section class="page" id="security" hidden>
+        <p class="eyebrow">05 &nbsp; / &nbsp; Security</p>
+        <h1>What you trust.</h1>
+        <p class="intro">
+          The gateway can change where your browser goes. Use an operator you trust and verify each
+          configured destination.
+        </p>
+        <h2>What the gateway checks</h2>
+        <p>
+          The default policy pins one client ID and callback. A dynamic policy allows multiple clients
+          with a specific ID format and HTTPS callback prefix. It relies on the provider to verify the
+          exact pair. The gateway requires state and an S256 challenge. Unexpected fields, duplicates
+          and a conflicting resource are rejected. The client must validate state and issuer. The
+          provider verifies the code and PKCE verifier.
+        </p>
+        <h2>What it cannot guarantee</h2>
+        <p>
+          A client ID is public. A matching redirect URI does not establish an organization’s identity.
+          Access policies and user permissions remain with the client, provider and resource server.
+          There is no tenant isolation or user authentication at the gateway.
+        </p>
+        <p>
+          The gateway provides no token, callback, registration or MCP endpoint. An operator who can
+          change the code could still change redirects. Review changes and restrict deployment access.
+        </p>
+        <h2>Inspect the source</h2>
+        <p>
+          <a href="https://github.com/dennismilton/rfc8707.dev">View the repository on GitHub</a> · MIT
+          license · <span data-build="version"></span>
+        </p>
+        <p>
+          Compare the SHA-256 digest of the downloaded archive with this site build. The gateway is
+          deployed separately. A published digest cannot prove which code a host runs.
+        </p>
+        <dl class="build">
+          <dt>Source ZIP · SHA-256</dt>
+          <dd data-build="sourceSha256"></dd>
+        </dl>
+        <div class="actions">
+          <a class="primary" href="/source.zip" download>Source ZIP ↓</a
+          ><a href="/security-notes.txt">Security notes</a>
+        </div>
+        <h2>Report a concern</h2>
+        <p>
+          Email <a href="mailto:security@rfc8707.dev">security@rfc8707.dev</a> privately. Include the
+          time, step and status code. Never send live URLs, tokens, cookies or screenshots of a login.
+        </p>
+        <h2>Standards</h2>
+        <p>
+          <a href="https://www.rfc-editor.org/rfc/rfc8707" rel="noreferrer">RFC 8707</a> ·
+          <a href="https://www.rfc-editor.org/rfc/rfc9700" rel="noreferrer">OAuth security BCP</a> ·
+          <a
+            href="https://modelcontextprotocol.io/specification/latest/basic/authorization"
+            rel="noreferrer"
+            >MCP authorization</a
+          >
+        </p>
+      </section>
+      <section class="page" id="privacy" hidden>
+        <p class="eyebrow">06 &nbsp; / &nbsp; Privacy</p>
+        <h1>Where data goes.</h1>
+        <p class="intro">
+          The simulator, questionnaire and profile generator run in your browser. The gateway is a
+          separate service.
+        </p>
+        <h2>In your browser</h2>
+        <p>
+          The tools read your answers and any metadata files you select in memory. They do not send them
+          to a server. This site sets no analytics cookies, uses no third-party fonts and writes no
+          profiles to browser storage. Clearing a form does not erase files or clipboard data you have
+          already saved.
+        </p>
+        <h2>During sign-in</h2>
+        <p>
+          The gateway receives the authorization URL. This may include a client ID, callback, state,
+          challenge, scopes and resource. It processes these values to return a redirect. Keep
+          identifying information out of state. Never send passwords, authorization codes, verifiers or
+          tokens to the gateway.
+        </p>
+        <p>
+          In the intended flow the provider sends the code directly to the registered callback. Your
+          client exchanges and refreshes tokens with the provider. API content travels directly between
+          the client and the resource server.
+        </p>
+        <h2>Hosting and diagnostics</h2>
+        <p>
+          The optional client test reads the authorization request and returns a fixed result without
+          redirecting. The application has no request database or application access logs. Cloudflare
+          handles network traffic and can process IP addresses, request URLs and security events. The
+          gateway uses aggregate HTTP metrics and limits traffic by profile. Operators may view request
+          metadata during live troubleshooting. A time-limited comparison can log a fixed A, B or skip
+          marker for a selected registration. Browser history and platform tools may retain URLs.
+          Opening an external link contacts its destination.
+        </p>
+        <p>
+          MiltonConsult ApS operates this site and the hosted gateway. Send privacy questions to
+          <a href="mailto:security@rfc8707.dev">security@rfc8707.dev</a>.
+          <a href="/security">Review the security model.</a>
+        </p>
+      </section>
+      <section id="not-found" class="page" hidden>
+        <p class="eyebrow">404</p>
+        <h1>Page not found.</h1>
+        <p>Check the address or <a href="/">return home</a>.</p>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 MiltonConsult ApS</span><a href="/license.txt">MIT license</a
+        ><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/check">Compatibility</a
+        ><a href="https://github.com/dennismilton/rfc8707.dev">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

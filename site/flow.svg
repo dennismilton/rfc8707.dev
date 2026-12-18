@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1016" viewBox="0 0 1180 1016" role="img" aria-labelledby="title description">
+<title id="title">RFC8707.dev · OAuth authorization code flow with PKCE</title>
+<desc id="description">The browser visits the gateway once. It checks the request and redirects the browser to the authorization server with the reviewed resource. The code returns via the browser to the client. The client handles registration, token exchange and MCP traffic directly.</desc>
+<rect width="1180" height="1016" rx="20" fill="#ffffff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#182038">
+<text x="34" y="46" font-weight="700" font-size="24">OAuth authorization with PKCE</text>
+<text x="1144" y="46" text-anchor="end" fill="#5042dc" font-weight="700" font-size="19">RFC8707.dev</text>
+<g transform="translate(120 72)">
+<rect x="-94" width="188" height="54" rx="12" fill="#151d35"/>
+<text y="34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">OAuth client</text>
+<path d="M0 54V881" stroke="#bcc6d8" stroke-dasharray="5 5" stroke-width="1.5"/>
+</g>
+<g transform="translate(355 72)">
+<rect x="-94" width="188" height="54" rx="12" fill="#151d35"/>
+<text y="34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Browser</text>
+<path d="M0 54V881" stroke="#bcc6d8" stroke-dasharray="5 5" stroke-width="1.5"/>
+</g>
+<g transform="translate(590 72)">
+<rect x="-94" width="188" height="54" rx="12" fill="#5042dc"/>
+<text y="34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Gateway</text>
+<path d="M0 54V881" stroke="#bcc6d8" stroke-dasharray="5 5" stroke-width="1.5"/>
+</g>
+<g transform="translate(825 72)">
+<rect x="-94" width="188" height="54" rx="12" fill="#151d35"/>
+<text y="34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">OAuth server</text>
+<path d="M0 54V881" stroke="#bcc6d8" stroke-dasharray="5 5" stroke-width="1.5"/>
+</g>
+<g transform="translate(1060 72)">
+<rect x="-94" width="188" height="54" rx="12" fill="#151d35"/>
+<text y="34" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">MCP server</text>
+<path d="M0 54V881" stroke="#bcc6d8" stroke-dasharray="5 5" stroke-width="1.5"/>
+</g>
+<g transform="translate(0 145)"><rect x="22" width="1136" height="34" rx="7" fill="#edf1f8"/><text x="38" y="23" font-size="15" font-weight="bold" letter-spacing="1.2" fill="#3d5069">01    /    REGISTRATION     ·     IF THE CLIENT USES DYNAMIC REGISTRATION</text></g>
+<g transform="translate(0 216)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">01</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Register the callback URI directly</text>
+<path d="M123 0H811" stroke="#34435e" stroke-width="2"/><path d="M822 0l-13 -6v12Z"/>
+</g>
+<g transform="translate(0 261)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">02</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Client ID and registration details</text>
+<path d="M822 0H134" stroke="#34435e" stroke-width="2" stroke-dasharray="7 4"/><path d="M123 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 282)"><rect x="22" width="1136" height="34" rx="7" fill="#efedff"/><text x="38" y="23" font-size="15" font-weight="bold" letter-spacing="1.2" fill="#5042dc">02    /    AUTHORIZATION     ·     BROWSER REDIRECTS</text></g>
+<g transform="translate(0 355)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">03</text>
+<text x="237.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Start sign-in with PKCE</text>
+<path d="M123 0H341" stroke="#34435e" stroke-width="2"/><path d="M352 0l-13 -6v12Z"/>
+</g>
+<g transform="translate(0 401)" fill="#5042dc">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">04</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="700">GET /a/{id}/authorize</text>
+<path d="M358 0H576" stroke="#5042dc" stroke-width="2"/><path d="M587 0l-13 -6v12Z"/>
+</g>
+<rect x="381" y="417" width="418" height="57" rx="9" fill="#f3f1ff" stroke="#d1c9ff"/>
+<text x="590" y="440" font-size="16" font-weight="bold" text-anchor="middle" fill="#4835c6">Validate the request and check resource</text>
+<text x="590" y="461" text-anchor="middle" font-size="15" fill="#4835c6">Missing → add     ·     Match → keep     ·     Conflict → 400</text>
+<g transform="translate(0 512)" fill="#5042dc">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">05</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="700">302 with resource</text>
+<path d="M587 0H369" stroke="#5042dc" stroke-width="2" stroke-dasharray="7 4"/><path d="M358 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 558)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">06</text>
+<text x="590" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Follow redirect, sign in and grant access</text>
+<path d="M358 0H811" stroke="#34435e" stroke-width="2"/><path d="M822 0l-13 -6v12Z"/>
+</g>
+<g transform="translate(0 604)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">07</text>
+<text x="590" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Redirect to callback with code and state</text>
+<path d="M822 0H369" stroke="#34435e" stroke-width="2" stroke-dasharray="7 4"/><path d="M358 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 650)" fill="#34435e">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">08</text>
+<text x="237.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Deliver code and state</text>
+<path d="M352 0H134" stroke="#34435e" stroke-width="2"/><path d="M123 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 672)"><rect x="22" width="1136" height="34" rx="7" fill="#e3f7f0"/><text x="38" y="23" font-size="15" font-weight="bold" letter-spacing="1.2" fill="#066d58">03    /    TOKEN EXCHANGE AND API ACCESS     ·     DIRECT FROM THE CLIENT</text></g>
+<g transform="translate(0 746)" fill="#047660">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">09</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Exchange code with PKCE verifier and resource¹</text>
+<path d="M123 0H811" stroke="#047660" stroke-width="2"/><path d="M822 0l-13 -6v12Z"/>
+</g>
+<g transform="translate(0 792)" fill="#047660">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">10</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Access token and optional refresh token</text>
+<path d="M822 0H134" stroke="#047660" stroke-width="2" stroke-dasharray="7 4"/><path d="M123 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 838)" fill="#047660">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">11</text>
+<text x="590" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">MCP request with access token</text>
+<path d="M123 0H1046" stroke="#047660" stroke-width="2"/><path d="M1057 0l-13 -6v12Z"/>
+</g>
+<g transform="translate(0 884)" fill="#047660">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">12</text>
+<text x="590" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Authorized result</text>
+<path d="M1057 0H134" stroke="#047660" stroke-width="2" stroke-dasharray="7 4"/><path d="M123 0l13 -6v12Z"/>
+</g>
+<g transform="translate(0 930)" fill="#047660">
+<text x="42" y="-2" text-anchor="middle" font-size="14" font-weight="bold">13</text>
+<text x="472.5" y="-10" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" font-size="16" font-weight="500">Refresh directly when supported</text>
+<path d="M123 0H811" stroke="#047660" stroke-width="2"/><path d="M822 0l-13 -6v12Z"/>
+</g>
+<text x="34" y="986" font-size="16" fill="#45536a">¹ MCP requires resource at token exchange too. Only the client can supply it on this direct request.</text>
+</g>
+</svg>

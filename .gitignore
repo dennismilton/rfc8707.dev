@@ -1,0 +1,23 @@
+# Dependencies, generated artifacts and local state
+node_modules/
+dist/
+.wrangler/
+.cloudflare/
+coverage/
+.DS_Store
+# Never commit deployment configuration or credentials
+wrangler.jsonc
+wrangler.toml
+.env*
+.dev.vars*
+*.private.*
+*.pem
+*.key
+*secret*.json
+bindings.json
+*.log
+*.jsonl
+*.har
+*.zip
+*.bundle
+profiles.local.json

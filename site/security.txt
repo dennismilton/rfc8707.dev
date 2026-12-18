@@ -1,0 +1,5 @@
+Contact: mailto:security@rfc8707.dev
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, da
+Canonical: https://rfc8707.dev/.well-known/security.txt
+Policy: https://rfc8707.dev/security

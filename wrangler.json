@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rfc8707-authorization",
+  "main": "gateway/worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "logpush": false,
+  "observability": {
+    "enabled": false,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": false,
+      "invocation_logs": false,
+      "persist": false
+    },
+    "traces": {
+      "enabled": false,
+      "persist": false
+    }
+  },
+  "vars": {
+    "PUBLIC_HOST": "auth.rfc8707.dev"
+  },
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "870701",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ]
+}
