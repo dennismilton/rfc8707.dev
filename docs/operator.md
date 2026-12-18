@@ -8,7 +8,7 @@ The gateway cannot change a direct token request. If your client omits a require
 
 ## Test a client
 
-For an offline check, extract the source archive and open Test.html. In a checkout use `node verify.mjs`. These checks verify local request handling. They do not model an identity provider.
+For a browser check, follow the offline instructions at https://github.com/dennismilton/rfc8707.dev. In a checkout use `node verify.mjs`. These checks verify local request handling. They do not model an identity provider.
 
 For an optional live observation, use an approved, disposable connector. Set only its authorization URL to https://gateway.example.org/check, replacing the example origin with your own trusted gateway. Keep registration and token URLs at the provider. Start sign-in once. The request reaches the gateway and hosting platform. It can contain public client metadata, state, scope and a PKCE challenge. Never send secrets. The response is a fixed message. It does not reflect values, follow a redirect, issue tokens or complete sign-in. Close the tab and remove the test connector.
 
@@ -73,7 +73,7 @@ Configure the client with the original issuer, resource and token URL. Only the 
 
 Run npm ci, npm run check and npm run preview. The full suite includes workerd tests, multiple clients, profile separation and the offline HTML. The default configuration has no real provider. Successful requests return 302. A conflicting value or unknown profile returns 400. An unknown route returns 404. Limit rejection returns 429. Binding or registry failures can return 503.
 
-The public site is dist/site. Source archive contents are explicitly listed in scripts/build.mjs and include the generated Test.html. Compare its archive digest against dist/version.json outside the static root. A source digest cannot attest to a running deployment. Inspect deployments in the hosting account. No public version or self-test endpoint is required.
+The public site is dist/site. Only GitHub distributes the source. The build prepares a separate release artifact with Test.html and stores its digest in dist/version.json outside the static root. A source digest cannot attest to a running deployment. Inspect deployments in the hosting account. No public version or self-test endpoint is required.
 
 The Worker build is dist/build/wrangler.json and the dry-run output is dist/bundle. The configuration has no route, workers.dev or preview URL. Running the local site preview does not start the gateway. The checked-in hostname belongs to the project. Replace it with a hostname you control.
 

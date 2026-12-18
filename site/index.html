@@ -9,7 +9,7 @@
       content="Explore OAuth resource indicators, check your client and generate a local profile."
     />
     <meta name="theme-color" content="#f9fafc" />
-    <link rel="icon" href="/mark.svg" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" sizes="any" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.mjs"></script>
   </head>
@@ -24,7 +24,7 @@
           <a href="/flow">Flow</a><a href="/diagnose">Test your client</a><a href="/setup">Setup</a
           ><a href="/docs">Guide</a><a href="/security">Security</a>
         </div>
-        <a class="source" href="/source.zip" download
+        <a class="source" href="https://github.com/dennismilton/rfc8707.dev" rel="noreferrer"
           ><svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24">
             <path
               d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"
@@ -33,25 +33,25 @@
               stroke-width="2"
             />
           </svg>
-          Source ZIP</a
+          GitHub</a
         >
       </nav>
     </header>
     <main id="main" class="wrap" tabindex="-1">
       <noscript
         ><p>
-          This page uses local JavaScript for the tools. You can still read the documentation and
-          download the source.
+          This page uses local JavaScript for the tools. You can still read the documentation and view
+          the source on GitHub.
         </p></noscript
       >
       <section id="home">
         <div class="hero">
           <div class="lead">
             <p class="eyebrow"><i></i> OAuth 2.0 &nbsp; / &nbsp; RFC 8707</p>
-            <h1>Missing a<br /><span>resource?</span></h1>
+            <h1>Missing a <br /><span>resource?</span></h1>
             <p class="intro">
-              Check what your OAuth client sends. If it leaves out <code>resource</code>, the gateway
-              can add it before sign-in.
+              Check whether your MCP client sends the OAuth <code>resource</code> parameter. If it’s
+              missing, the gateway can add it before sign-in.
             </p>
             <div class="actions">
               <a class="primary" href="/diagnose">Test your client <b>→</b></a
@@ -82,10 +82,11 @@
         </div>
         <div class="boundary">
           <div>
-            <h2>Where does the gateway sit?</h2>
+            <h2>How the RFC 8707 gateway works</h2>
             <p>
-              The gateway redirects your browser to the OAuth server. Your client exchanges tokens
-              directly with that server and sends API calls straight to the MCP server.
+              A resource indicator tells the OAuth server which API the token is for. The gateway adds
+              the reviewed MCP resource URI to the browser redirect. Your client handles token exchange
+              and API calls directly.
             </p>
           </div>
           <a href="/flow">See the full flow →</a>
@@ -93,7 +94,7 @@
       </section>
       <section class="page" id="flow" hidden>
         <p class="eyebrow">OAuth 2.0 &nbsp; / &nbsp; Authorization code flow</p>
-        <h1>One gateway. <span>Five roles.</span></h1>
+        <h1>MCP OAuth <span>flow diagram</span></h1>
         <p class="intro">
           Only steps 04 and 05 touch the gateway. Your browser takes you to the provider for sign-in,
           including SSO. The client talks directly to the MCP server.
@@ -155,10 +156,11 @@
       </section>
       <section class="page" id="check" hidden>
         <p class="eyebrow">01 &nbsp; / &nbsp; Compatibility</p>
-        <h1>Will it work?</h1>
+        <h1>Is your MCP client <span>compatible?</span></h1>
         <p class="intro">
-          Answer for one client and one provider. This local assessment uses your answers. It never
-          signs you in or contacts an OAuth server.
+          Check whether your MCP client can use the RFC 8707 gateway. You’ll need a separate
+          authorization URL, S256 PKCE and a working token exchange. This assessment runs in your
+          browser.
         </p>
         <form id="checker">
           <div class="meter">
@@ -182,7 +184,7 @@
       </section>
       <section class="page" id="setup" hidden>
         <p class="eyebrow">02 &nbsp; / &nbsp; Profile generator</p>
-        <h1>Build a profile.</h1>
+        <h1>Build an OAuth <span>gateway profile</span></h1>
         <p class="intro">
           Use the fictional calendar example or your own public values. Everything stays in this tab.
           Never enter a secret, token, or full sign-in URL.
@@ -252,7 +254,7 @@
       </section>
       <section class="page" id="docs" hidden>
         <p class="eyebrow">03 &nbsp; / &nbsp; Operator guide</p>
-        <h1>Connect a client.</h1>
+        <h1>Connect an <span>MCP client</span></h1>
         <p class="intro">
           Use this adapter only if the authorization request lacks a required resource and the client
           can set a separate authorization URL. <a href="/flow">See the request flow.</a>
@@ -317,13 +319,13 @@
         </div>
         <h2>3. Test offline</h2>
         <p>
-          Download the <a href="/source.zip" download>source ZIP</a>, extract it and open
-          <strong>Test.html</strong>. It checks the bundled gateway with ten fictional requests,
-          entirely in your browser. No installation or sign-in is needed.
+          Clone the <a href="https://github.com/dennismilton/rfc8707.dev">GitHub repository</a> and run
+          <code>node verify.mjs</code> from its root. The ten checks use fictional requests and run
+          locally without installing dependencies.
         </p>
         <p>
-          For a terminal check use <code>node verify.mjs</code> from the same directory. See the
-          <a href="/guide.txt">operator guide</a> for the full test suite and deployment settings.
+          For the browser version, follow the offline test instructions in the repository. See the
+          <a href="/guide.txt">operator guide</a> for deployment settings.
         </p>
         <h2>4. Test with limited access</h2>
         <ol>
@@ -347,6 +349,13 @@
           <a href="/guide.txt">See the configuration example.</a>
         </p>
         <h2>Common questions</h2>
+        <details>
+          <summary>What is the difference between resource and scope?</summary>
+          <p>
+            Resource identifies the API that should accept the token. Scope describes the permissions
+            requested for that API. Adding the resource parameter grants no extra permissions.
+          </p>
+        </details>
         <details>
           <summary>Why did I get invalid_request?</summary>
           <p>
@@ -410,6 +419,13 @@
           application. Hosting infrastructure can process URLs. Use an approved test environment.
           <a href="/privacy">Privacy</a>
         </p>
+        <h2>What does a missing resource mean?</h2>
+        <p>
+          It tells you the parameter was absent from this authorization request. If your provider
+          requires it, <a href="/check">check gateway compatibility</a> before changing a working
+          connection. The <a href="/flow">OAuth diagram</a> shows why a token exchange can still fail
+          later.
+        </p>
         <h2>What would prove the cause?</h2>
         <p>
           A missing field confirms an omission. To isolate its effect, compare the same registered
@@ -445,15 +461,15 @@
         <details>
           <summary>Test the gateway code without sharing anything</summary>
           <p>
-            Download the <a href="/source.zip" download>source ZIP</a> and open
-            <strong>Test.html</strong> after extracting it. All ten checks use local examples. They do
-            not measure your provider.
+            Visit the <a href="https://github.com/dennismilton/rfc8707.dev">GitHub repository</a> for
+            the offline tests. All ten checks use fictional requests and run locally. They do not
+            measure your provider.
           </p>
         </details>
       </section>
       <section class="page" id="security" hidden>
         <p class="eyebrow">05 &nbsp; / &nbsp; Security</p>
-        <h1>What you trust.</h1>
+        <h1>Gateway <span>security</span></h1>
         <p class="intro">
           The gateway can change where your browser goes. Use an operator you trust and verify each
           configured destination.
@@ -478,20 +494,12 @@
         </p>
         <h2>Inspect the source</h2>
         <p>
-          <a href="https://github.com/dennismilton/rfc8707.dev">View the repository on GitHub</a> · MIT
-          license · <span data-build="version"></span>
+          Review the MIT-licensed source, tests and change history on GitHub. The gateway is deployed
+          separately from the website.
         </p>
-        <p>
-          Compare the SHA-256 digest of the downloaded archive with this site build. The gateway is
-          deployed separately. A published digest cannot prove which code a host runs.
-        </p>
-        <dl class="build">
-          <dt>Source ZIP · SHA-256</dt>
-          <dd data-build="sourceSha256"></dd>
-        </dl>
         <div class="actions">
-          <a class="primary" href="/source.zip" download>Source ZIP ↓</a
-          ><a href="/security-notes.txt">Security notes</a>
+          <a class="primary" href="https://github.com/dennismilton/rfc8707.dev">View on GitHub ↗</a>
+          <a href="/security-notes.txt">Security notes</a>
         </div>
         <h2>Report a concern</h2>
         <p>
@@ -511,7 +519,7 @@
       </section>
       <section class="page" id="privacy" hidden>
         <p class="eyebrow">06 &nbsp; / &nbsp; Privacy</p>
-        <h1>Where data goes.</h1>
+        <h1>Privacy and <span>data flow</span></h1>
         <p class="intro">
           The simulator, questionnaire and profile generator run in your browser. The gateway is a
           separate service.

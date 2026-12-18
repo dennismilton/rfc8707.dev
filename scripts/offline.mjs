@@ -32,12 +32,7 @@ export function writeOffline(html) {
   for (const a of doc.querySelectorAll('a[href^="/"]')) {
     const file = a.getAttribute("href").slice(1);
     if (file.includes(".")) {
-      const type =
-        {
-          "flow.svg": "image/svg+xml",
-          "source.zip": "application/zip",
-          "version.json": "application/json",
-        }[file] || "text/plain";
+      const type = file === "flow.svg" ? "image/svg+xml" : "text/plain";
       a.download = file;
       a.href = uri(file, type);
     } else a.href = "#" + (file || "home");

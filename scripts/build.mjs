@@ -49,6 +49,8 @@ const files = [
   "site/index.html",
   "site/mark.svg",
   "site/flow.svg",
+  "site/share.svg",
+  "site/share.png",
   "site/style.css",
   "site/core.mjs",
   "site/app.mjs",
@@ -85,7 +87,8 @@ const info = {
 rmSync("dist", { recursive: true, force: true });
 for (const dir of ["site", "build/site", "build/gateway", "bundle"])
   mkdirSync("dist/" + dir, { recursive: true });
-renderSite(source, archive, info);
+writeFileSync("dist/source.zip", archive);
+renderSite(source);
 writeFileSync("dist/Test.html", source["Test.html"]);
 writeFileSync("dist/build/gateway/dynamic.mjs", source["gateway/dynamic.mjs"]);
 writeFileSync("dist/build/gateway/experiment.mjs", source["gateway/experiment.mjs"]);

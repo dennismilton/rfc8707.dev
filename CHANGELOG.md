@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add social previews, a sitemap, canonical page URLs and structured data for public pages.
+- Link to GitHub for source code and keep the release package outside the public website.
+
 ## 0.1.0-alpha.6 · Public preview
 
 - Publish the site and MIT source with a downloadable OAuth sequence diagram, an accessible walkthrough and a self-hosting guide.

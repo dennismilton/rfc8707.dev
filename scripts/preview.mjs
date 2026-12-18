@@ -7,9 +7,10 @@ const types = {
   css: "text/css",
   mjs: "text/javascript",
   svg: "image/svg+xml",
+  png: "image/png",
+  xml: "application/xml",
   txt: "text/plain; charset=utf-8",
   json: "application/json",
-  zip: "application/zip",
 };
 const headers = Object.fromEntries(
   readFileSync(new URL("_headers", base), "utf8")

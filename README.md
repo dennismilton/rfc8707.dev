@@ -1,12 +1,12 @@
 # RFC8707.dev
 
-[Website](https://rfc8707.dev) · [Flow diagram](https://rfc8707.dev/flow) · [Test your client](https://rfc8707.dev/diagnose) · [Download source and offline tests](https://rfc8707.dev/source.zip)
+[Website](https://rfc8707.dev) · [Flow diagram](https://rfc8707.dev/flow) · [Test your client](https://rfc8707.dev/diagnose) · [GitHub releases](https://github.com/dennismilton/rfc8707.dev/releases)
 
 An independent compatibility tool for OAuth clients that can change the authorization endpoint but leave out the resource indicator. The example uses a fictional calendar service. No Microsoft, Contentful or other vendor is built into the gateway.
 
 ## Start here
 
-Unzip the [source package](https://rfc8707.dev/source.zip) and open **Test.html** in a browser. Ten checks run locally with fictional requests. No installation, account, provider calls or network access required. From a Git checkout use `node verify.mjs` instead. Both paths exercise the same cases. GitHub’s automatic archives contain the source files only. The included HTML is a snapshot. Rebuild it to include any local edits.
+Download the attached **source.zip** from [GitHub Releases](https://github.com/dennismilton/rfc8707.dev/releases), extract it and open **Test.html** in a browser. Ten checks run locally with fictional requests. No installation, account, provider calls or network access required. From a Git checkout use `node verify.mjs` instead. Both paths exercise the same cases. GitHub’s automatic archives contain the source files only. The included HTML is a snapshot. Rebuild it to include any local edits.
 
 For a controlled comparison on a dedicated test registration, see [same-connector A/B test](docs/operator.md#same-connector-ab-test). Normal operation adds a missing resource. A short operator-controlled test can leave it out on that registration only.
 
@@ -27,7 +27,7 @@ Open [the local site](http://127.0.0.1:8788). Alternatively open dist/RFC8707-pr
 1. Toggle **Missing**, **Matching** and **Different**. The simulator calls the same pure function as the Worker with synthetic values. It never follows a redirect.
 2. Open **Check compatibility**. A client already sending the correct parameter should use its original endpoints. Any unsupported prerequisite blocks the recommendation. Unknowns require verification.
 3. Open **Setup** and generate a draft from public data only. The JSON is not sent to a service. Downloading a profile does not activate it.
-4. Review **Security**, **Privacy**, the source digest and source ZIP. See the [operator guide](docs/operator.md) for registry review, metadata import, test cases and manual rollout.
+4. Review **Security**, **Privacy** and the GitHub repository. See the [operator guide](docs/operator.md) for registry review, metadata import, test cases and manual rollout.
 
 ## How it works
 

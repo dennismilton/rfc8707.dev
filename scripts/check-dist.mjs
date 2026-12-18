@@ -6,7 +6,7 @@ import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import config from "../wrangler.json" with { type: "json" };
 import profiles from "../gateway/profiles.json" with { type: "json" };
 const info = JSON.parse(readFileSync("dist/version.json"));
-const bytes = readFileSync("dist/site/source.zip");
+const bytes = readFileSync("dist/source.zip");
 assert.equal(info.sourceSha256, createHash("sha256").update(bytes).digest("hex"));
 for (const [file, data] of Object.entries(unzipSync(bytes)))
   assert.deepEqual(Buffer.from(data), readFileSync(file === "Test.html" ? "dist/Test.html" : file));

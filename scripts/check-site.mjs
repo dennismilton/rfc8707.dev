@@ -1,12 +1,21 @@
 // Exercise our own generated pages in memory without a browser or network.
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { sample } from "../site/core.mjs";
 import config from "../wrangler.site.json" with { type: "json" };
 
 const read = (file) => readFileSync("dist/site/" + file, "utf8");
+const repo = "https://github.com/dennismilton/rfc8707.dev";
+assert.ok(!readdirSync("dist/site", { recursive: true }).some((name) => /\.zip$/i.test(name)));
+function checkSourceLink(doc) {
+  const link = doc.querySelector("nav a.source");
+  assert.equal(link.href, repo);
+  assert.equal(link.textContent.trim(), "GitHub");
+  assert.equal(link.hasAttribute("download"), false);
+  assert.doesNotMatch(doc.documentElement.outerHTML, /source\.zip|source zip|application\/zip/i);
+}
 const pages = [
   "home",
   "flow",
@@ -37,6 +46,49 @@ assert.ok(
 );
 assert.match(read("license.txt"), /Copyright \(c\) 2026 MiltonConsult ApS/);
 
+const origin = "https://rfc8707.dev";
+const titles = new Set(),
+  descriptions = new Set();
+const sitemap = new JSDOM(read("sitemap.xml"), { contentType: "application/xml" });
+const urls = [...sitemap.window.document.querySelectorAll("loc")].map((el) => el.textContent);
+assert.deepEqual(
+  urls,
+  pages.slice(0, -1).map((id) => origin + "/" + (id === "home" ? "" : id)),
+);
+assert.ok(read("robots.txt").includes("Sitemap: " + origin + "/sitemap.xml"));
+sitemap.window.close();
+const png = readFileSync("dist/site/share.png");
+assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+function checkMetadata(doc, path) {
+  const meta = (key) =>
+    doc.querySelector('meta[name="' + key + '"],meta[property="' + key + '"]')?.content;
+  if (path === "/404") {
+    assert.equal(meta("robots"), "noindex");
+    assert.equal(doc.querySelector('link[rel="canonical"]'), null);
+    return;
+  }
+  const url = origin + path;
+  assert.equal(doc.querySelector('link[rel="canonical"]').href, url);
+  assert.equal(meta("og:url"), url);
+  assert.equal(meta("twitter:card"), "summary_large_image");
+  assert.ok(meta("description") && !descriptions.has(meta("description")));
+  assert.ok(doc.title && !titles.has(doc.title));
+  titles.add(doc.title);
+  descriptions.add(meta("description"));
+  for (const prefix of ["og:", "twitter:"]) {
+    assert.equal(meta(prefix + "title"), doc.title);
+    assert.equal(meta(prefix + "description"), meta("description"));
+    assert.equal(meta(prefix + "image"), origin + "/share.png");
+    assert.ok(meta(prefix + "image:alt"));
+  }
+  const [site, page] = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)[
+    "@graph"
+  ];
+  assert.equal(site.url, origin + "/");
+  assert.equal(page.url, url);
+  assert.equal(page.isPartOf["@id"], site["@id"]);
+}
 const local = "https://site.example.org";
 const fileFor = (path) =>
   path === "/" ? "index.html" : path.slice(1) + (path.includes(".") ? "" : ".html");
@@ -50,12 +102,15 @@ for (const id of pages) {
     virtualConsole,
   });
   const doc = w.document;
+  checkSourceLink(doc);
+  checkMetadata(doc, path);
   assert.equal(doc.querySelectorAll("main>section:not([hidden])").length, 1);
   assert.equal(doc.querySelector("main>section").id, id);
   assert.equal(doc.querySelectorAll("h1").length, 1);
   w.eval(source);
   for (const el of doc.querySelectorAll("a[href],link[href],img[src],script[src]")) {
     const url = new URL(el.href || el.src);
+    if (el.matches('link[rel="canonical"]')) continue;
     if (url.origin === local) assert.ok(existsSync("dist/site/" + fileFor(url.pathname)), url.pathname);
     else assert.ok(el.matches("a") && ["https:", "mailto:"].includes(url.protocol), url.href);
   }
@@ -75,10 +130,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 const hash = createHash("sha256").update($("script").textContent).digest("base64");
 assert.ok($("meta[http-equiv]").content.includes("'sha256-" + hash + "'"));
 assert.equal($("script[src],img:not([src^='data:']),link:not([href^='data:'])"), null);
-assert.deepEqual(
-  Buffer.from($("a.source").href.split(",")[1], "base64"),
-  readFileSync("dist/site/source.zip"),
-);
+checkSourceLink(w.document);
 for (const page of pages.slice(0, -1)) {
   w.location.hash = page;
   await tick();
@@ -203,7 +255,7 @@ assert.equal(JSON.parse($("#profile").textContent).token, server.token_endpoint)
 w.close();
 assert.deepEqual(errors, []);
 console.log(
-  "Verified 8 pages including the OAuth flow, 404, links, license, security contact, offline archive, simulator, checker, profile validation, metadata, copy and download controls.",
+  "Verified 8 pages including the OAuth flow, 404, links, license, security contact, GitHub links, share cards, sitemap, metadata, simulator, checker, profile validation, metadata import, copy and download controls.",
 );
 const testFile = new JSDOM(readFileSync("dist/Test.html", "utf8"), {
   url: "file:///Test.html",
